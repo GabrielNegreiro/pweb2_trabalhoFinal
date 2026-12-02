@@ -1,114 +1,42 @@
-# API de gerenciamento de academia
+# Flo Studio — Trabalho Final PWeb II / UFPI
 
-Base técnica do Trabalho Final de Programação para a Web II da UFPI. A versão `0.1.0` entrega a infraestrutura inicial da API RESTful, sem antecipar autenticação ou CRUDs das próximas etapas.
+Sistema de academia feminina: frontend React/TypeScript original integrado a API REST Node.js/TypeScript/Express 5, PostgreSQL 17 + Prisma 7, Zod, Pino/pino-http, Helmet, Vitest/Supertest. A base anexada foi estendida; versões exatas do backend mantidas em `backend/package.json` e lockfile. Não há Python, SQLite ou API simulada.
 
-## Tecnologias e requisitos
+## Execução recomendada (Windows / VS Code)
 
-- Node.js 20 ou superior
-- npm
-- Docker com Docker Compose (recomendado para o PostgreSQL local)
-- PostgreSQL 17, caso não seja usado Docker
+1. Instale Node.js 22.16+ (para testes locais) e Docker Desktop com WSL2; inicie o Docker Desktop.
+2. Extraia o ZIP e abra a pasta `flo-studio` (que contém `docker-compose.yml`).
+3. No PowerShell: `Copy-Item .env.example .env` (opcional para a demonstração).
+4. `docker compose up --build -d` (primeira execução precisa de internet para imagens e npm).
+5. `docker compose ps -a` — `migrate` deve terminar com código 0 e API1/API2 devem ficar healthy. Se houver erro: `docker compose logs migrate api1 api2 frontend`.
+6. Abra http://localhost:8080. Acesse `/entrar` e teste os perfis abaixo.
 
-## Configuração local
+| Perfil | E-mail | Senha acadêmica |
+|---|---|---|
+| Aluna | aluna@flostudio.com | FloStudio2026!Demo |
+| Instrutora | treinadora@flostudio.com | FloStudio2026!Demo |
+| Administradora | admin@flostudio.com | FloStudio2026!Demo |
 
-1. Instale as dependências:
+O serviço `migrate` aplica as migrações e executa o seed idempotente antes das réplicas. O PostgreSQL permanece em volume mesmo após `docker compose down`. **`docker compose down -v` apaga os dados**; use apenas se quiser reiniciar o ambiente descartável. Para atualizar: `docker compose up --build -d`. Para checar disponibilidade: `curl.exe http://localhost:8080/api/v1/ready`.
 
-   ```bash
-   npm install
-   ```
+## Execução sem container da API/frontend
 
-2. Copie `.env.example` para `.env`:
+Na raiz, `docker compose up -d postgres` (ou configure PostgreSQL 17 local na porta 5433). Em outro terminal: `cd backend`; `Copy-Item .env.example .env`; `npm ci`; `npm run prisma:generate`; `npm run prisma:deploy`; `npm run build`; `npm run seed`; `npm run dev`. Em outro: `cd frontend`; `npm ci`; `npm run dev`. Acesse http://localhost:5173. O Vite encaminha `/api/v1` à porta 3000. Para Linux/macOS substitua Copy-Item por cp.
 
-   PowerShell:
+## Testes e demonstração
 
-   ```powershell
-   Copy-Item .env.example .env
-   ```
+- Backend: `cd backend; npm run prisma:generate; npm run typecheck; npm test` (Vitest/Supertest, testes de infraestrutura do repositório).
+- Frontend: `cd frontend; npm run typecheck; npm run build`.
+- Integração com banco e duas réplicas, da raiz após subir o Compose: `node tests/integration.mjs`. Use somente ambiente de demonstração descartável: cria registros e limpa parte deles. Exercita autenticação, autorização, CRUD, check-in, reserva, pedido transacional, contato, cache e cabeçalho de instância.
+- Balanceamento: no PowerShell, `1..8 | ForEach-Object { (Invoke-WebRequest http://localhost:8080/api/v1/health).Headers['X-Instance'] }`. Deve alternar api1/api2. Cache: em `/workouts` autenticado, observe `X-Flo-Cache` no painel Network do navegador. Após alteração do treino, ambas as réplicas devem refletir os dados novos.
+- Persistência: crie um cadastro, `docker compose down`, `docker compose up -d`, consulte novamente.
 
-   Linux/macOS:
+## Arquitetura
 
-   ```bash
-   cp .env.example .env
-   ```
+`frontend/` (React/Vite, Nginx) → `backend/` (Express 5, `/api/v1`) em duas réplicas → PostgreSQL. Nginx faz round-robin; sessões opacas e versão de cache ficam no banco. Migrações Prisma preservam a inicial e adicionam a extensão Flo. `src/modules` separa domínios; `studio.shared.ts` fornece autenticação, RBAC, transação e cache; `shared/validation.ts` faz validação estrita e sanitização.
 
-3. Inicie o PostgreSQL:
+## Escopo e segurança
 
-   ```bash
-   docker compose up -d postgres
-   ```
+Demonstração local HTTP. Para uso real: volume novo, `FLO_DEMO=0`, `VITE_DEMO_ACCOUNTS=false`, `FLO_ADMIN_EMAIL`, `FLO_ADMIN_PASSWORD` forte (15+ caracteres), senha de banco própria (URL-encode quando necessário), HTTPS real e `FLO_SECURE_COOKIE=1`; não exponha PostgreSQL. Alterar o modo não apaga as contas já existentes. Planos e modalidades têm conteúdo informativo; grade recorrente sem calendário por data; pedidos sem pagamento real (como na interface original); sem envio externo de mensagens. O menu de gestão ganha acesso a mensagens persistidas. A sacola é local até o pedido. Consulte `docs/` e o relatório para detalhes e limitações de validação.
 
-4. Gere o Prisma Client e aplique a migração:
-
-   ```bash
-   npm run prisma:generate
-   npm run prisma:migrate
-   ```
-
-   A migração inicial já está versionada. Em um ambiente não interativo, use `npm run prisma:deploy`.
-
-5. Inicie a API em modo de desenvolvimento:
-
-   ```bash
-   npm run dev
-   ```
-
-A aplicação escuta `http://localhost:3000` por padrão.
-
-## Endpoints disponíveis
-
-| Método | Caminho | Finalidade |
-| --- | --- | --- |
-| `GET` | `/api/v1/health` | Confirma que o processo HTTP está ativo. |
-| `GET` | `/api/v1/ready` | Confirma a conexão com PostgreSQL usando Prisma. |
-
-Exemplo:
-
-```bash
-curl http://localhost:3000/api/v1/health
-curl http://localhost:3000/api/v1/ready
-```
-
-Rotas desconhecidas respondem `404` no contrato padronizado. Os namespaces `/auth`, `/members`, `/workouts` e `/checkins` estão reservados, mas ainda não possuem operações nesta entrega.
-
-## Verificações
-
-```bash
-npm run typecheck
-npm run build
-npm test
-npm run prisma:generate
-npx prisma validate
-```
-
-Para testar a API compilada:
-
-```bash
-npm run build
-npm start
-```
-
-## Variáveis de ambiente
-
-| Variável | Obrigatória | Padrão | Descrição |
-| --- | --- | --- | --- |
-| `DATABASE_URL` | sim | — | URL PostgreSQL entendida pelo Prisma. |
-| `NODE_ENV` | não | `development` | `development`, `test` ou `production`. |
-| `PORT` | não | `3000` | Porta HTTP. |
-| `CORS_ORIGIN` | não | `*` | Uma origem ou lista separada por vírgulas. |
-| `LOG_LEVEL` | não | `info` | Nível do Pino. |
-
-As variáveis `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` e `POSTGRES_PORT` podem personalizar o container, mantendo os valores padrão indicados no `docker-compose.yml`. O PostgreSQL do projeto é publicado em `5433` para não colidir com uma instalação local comum na porta `5432`; ao alterar essa porta, ajuste também `DATABASE_URL`.
-
-## Organização e documentação
-
-O código segue um monólito modular: cada domínio pode receber suas próprias rotas, controllers, services e validações conforme for implementado. A composição da API, configurações, banco, middlewares e utilitários compartilhados ficam separados por responsabilidade.
-
-As decisões, o modelo e a ordem exata dos middlewares estão descritos em [`docs/architecture.md`](docs/architecture.md). O histórico entregue está no arquivo [`CHANGELOG`](CHANGELOG).
-
-## Escopo futuro (não implementado)
-
-- autenticação e autorização JWT;
-- CRUD de alunos e treinos;
-- registro e consulta de check-ins;
-- Redis, balanceamento e otimizações distribuídas;
-- CI/CD e deploy.
+Repositório de referência: https://github.com/GabrielNegreiro/pweb2_trabalhoFinal (publique o código na branch da equipe; não houve push automático).

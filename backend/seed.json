@@ -1,0 +1,529 @@
+{
+  "initialDB": {
+    "members": [
+      {
+        "id": "m1",
+        "name": "Ana Beatriz",
+        "email": "aluna@flostudio.com",
+        "phone": "(89) 99991-1200",
+        "plan": "equilibrio",
+        "active": true,
+        "joinedAt": "2026-08-30T18:16:49.810Z"
+      },
+      {
+        "id": "m2",
+        "name": "Larissa Melo",
+        "email": "larissa@exemplo.com",
+        "phone": "(89) 99991-3120",
+        "plan": "integral",
+        "active": true,
+        "joinedAt": "2026-09-28T18:16:49.811Z"
+      },
+      {
+        "id": "m3",
+        "name": "Camila Rocha",
+        "email": "camila@exemplo.com",
+        "phone": "(89) 99991-2233",
+        "plan": "essencial",
+        "active": true,
+        "joinedAt": "2026-10-11T18:16:49.811Z"
+      },
+      {
+        "id": "m4",
+        "name": "Júlia Santos",
+        "email": "julia@exemplo.com",
+        "phone": "(89) 99991-3344",
+        "plan": "equilibrio",
+        "active": false,
+        "joinedAt": "2026-11-01T18:16:49.811Z"
+      }
+    ],
+    "workouts": [
+      {
+        "id": "w1",
+        "memberId": "m1",
+        "title": "Força e estabilidade",
+        "category": "funcional",
+        "description": "3 séries de 12 agachamentos; 3 séries de 10 remadas; prancha de 30s.",
+        "scheduledAt": "2026-12-01T18:16:49.811Z",
+        "duration": 50
+      },
+      {
+        "id": "w2",
+        "memberId": "m1",
+        "title": "Fluxo de mobilidade",
+        "category": "yoga",
+        "description": "Saudação ao sol, respiração guiada e sequência de alongamentos.",
+        "scheduledAt": "2026-12-02T18:16:49.811Z",
+        "duration": 60
+      },
+      {
+        "id": "w3",
+        "memberId": "m2",
+        "title": "Centro forte",
+        "category": "pilates",
+        "description": "Controle respiratório, estabilização do core e mobilidade da coluna.",
+        "scheduledAt": "2026-12-01T18:16:49.811Z",
+        "duration": 50
+      },
+      {
+        "id": "w4",
+        "memberId": "m3",
+        "title": "Ritmo e coordenação",
+        "category": "ginastica",
+        "description": "Aquecimento, movimentos coordenados e alongamento final.",
+        "scheduledAt": "2026-12-03T18:16:49.811Z",
+        "duration": 45
+      }
+    ],
+    "checkins": [
+      {
+        "id": "c1",
+        "memberId": "m1",
+        "checkedInAt": "2026-11-29T18:16:49.811Z",
+        "category": "funcional"
+      },
+      {
+        "id": "c2",
+        "memberId": "m1",
+        "checkedInAt": "2026-11-27T18:16:49.811Z",
+        "category": "yoga"
+      },
+      {
+        "id": "c3",
+        "memberId": "m1",
+        "checkedInAt": "2026-11-25T18:16:49.811Z",
+        "category": "pilates"
+      },
+      {
+        "id": "c4",
+        "memberId": "m2",
+        "checkedInAt": "2026-11-28T18:16:49.811Z",
+        "category": "pilates"
+      },
+      {
+        "id": "c5",
+        "memberId": "m3",
+        "checkedInAt": "2026-11-28T18:16:49.811Z",
+        "category": "ginastica"
+      }
+    ],
+    "bookings": [
+      {
+        "id": "b1",
+        "memberId": "m1",
+        "sessionId": "s03"
+      }
+    ],
+    "orders": [
+      {
+        "id": "o1",
+        "memberId": "m1",
+        "date": "2026-11-24T18:16:49.811Z",
+        "total": 119.9,
+        "status": "Concluído",
+        "items": [
+          {
+            "id": "top-flo",
+            "name": "Top Flo Essential",
+            "quantity": 1,
+            "price": 119.9,
+            "option": "M"
+          }
+        ]
+      }
+    ],
+    "products": [
+      {
+        "id": "top-flo",
+        "name": "Top Flo Essential",
+        "category": "roupas",
+        "price": 119.9,
+        "description": "Top esportivo feminino em tecido confortável, com a assinatura Flo Studio.",
+        "image": "/images/lucrecialindaflo.png",
+        "options": [
+          "PP",
+          "P",
+          "M",
+          "G",
+          "GG"
+        ],
+        "badge": "Mais amado",
+        "stock": 18
+      },
+      {
+        "id": "legging-flo",
+        "name": "Legging Flo Sculpt",
+        "category": "roupas",
+        "price": 179.9,
+        "description": "Legging de cintura alta, recortes delicados e identidade Flo Studio.",
+        "image": "/images/lucrecialeggin.png",
+        "options": [
+          "PP",
+          "P",
+          "M",
+          "G",
+          "GG"
+        ],
+        "stock": 22
+      },
+      {
+        "id": "camiseta-flo",
+        "name": "Camiseta Flo Move",
+        "category": "roupas",
+        "price": 89.9,
+        "description": "Camiseta feminina de treino com caimento leve e estampa exclusiva Flo Studio.",
+        "image": "/images/lucreciadryftibranca.png",
+        "options": [
+          "P",
+          "M",
+          "G",
+          "GG"
+        ],
+        "badge": "Novo",
+        "stock": 16
+      },
+      {
+        "id": "jaqueta-flo",
+        "name": "Jaqueta Flo Studio",
+        "category": "roupas",
+        "price": 219.9,
+        "description": "Jaqueta feminina esportiva para pré e pós-treino, com logo Flo Studio.",
+        "image": "/images/jaquetaflo-lu.png",
+        "options": [
+          "P",
+          "M",
+          "G"
+        ],
+        "stock": 9
+      },
+      {
+        "id": "shorts-flo",
+        "name": "Shorts Flo Motion",
+        "category": "roupas",
+        "price": 109.9,
+        "description": "Shorts feminino de treino com cintura confortável e assinatura Flo Studio.",
+        "image": "/images/lucreciashort.png",
+        "options": [
+          "PP",
+          "P",
+          "M",
+          "G"
+        ],
+        "stock": 14
+      },
+      {
+        "id": "tenis-flo",
+        "name": "Tênis Flo Motion",
+        "category": "roupas",
+        "price": 299.9,
+        "description": "Tênis feminino ilustrativo para o dia a dia, com identidade exclusiva Flo Studio.",
+        "image": "/images/tenisflo.png",
+        "options": [
+          "34",
+          "35",
+          "36",
+          "37",
+          "38",
+          "39",
+          "40"
+        ],
+        "stock": 12
+      },
+      {
+        "id": "garrafa-flo",
+        "name": "Garrafa Flo Daily",
+        "category": "acessorios",
+        "price": 59.9,
+        "description": "Garrafa reutilizável para acompanhar cada movimento.",
+        "image": "/images/garrafaFlo.png",
+        "options": [
+          "Verde-sálvia",
+          "Creme"
+        ],
+        "stock": 25
+      },
+      {
+        "id": "bolsa-flo",
+        "name": "Bolsa Flo Everyday",
+        "category": "acessorios",
+        "price": 109.9,
+        "description": "Bolsa de treino espaçosa com acabamento minimalista e assinatura Flo Studio.",
+        "image": "/images/bolsa-flo.png",
+        "options": [
+          "Oliva",
+          "Areia"
+        ],
+        "stock": 12
+      },
+      {
+        "id": "tapete-flo",
+        "name": "Tapete Flo Flow",
+        "category": "acessorios",
+        "price": 139.9,
+        "description": "Tapete de prática ideal para yoga, Pilates e alongamentos.",
+        "image": "/images/flotapeteyoga.png",
+        "options": [
+          "Verde-sálvia",
+          "Terracota"
+        ],
+        "stock": 15
+      },
+      {
+        "id": "meia-flo",
+        "name": "Meias Flo Comfort",
+        "category": "roupas",
+        "price": 34.9,
+        "description": "Par de meias femininas esportivas com detalhe bordado Flo Studio.",
+        "image": "/images/meia.png",
+        "options": [
+          "34–36",
+          "37–39",
+          "40–42"
+        ],
+        "stock": 30
+      },
+      {
+        "id": "whey-flo",
+        "name": "Whey Flo Protein",
+        "category": "suplementos",
+        "price": 159.9,
+        "description": "Item ilustrativo de catálogo: suplemento sujeito à validação e rotulagem reais.",
+        "image": "/images/flosuplemento.png",
+        "options": [
+          "Baunilha",
+          "Chocolate"
+        ],
+        "stock": 14
+      }
+    ]
+  },
+  "sessions": [
+    {
+      "id": "s01",
+      "courseId": "pilates",
+      "weekday": 1,
+      "time": "07:00",
+      "capacity": 10,
+      "coach": "Beatriz Lima"
+    },
+    {
+      "id": "s02",
+      "courseId": "funcional",
+      "weekday": 1,
+      "time": "18:00",
+      "capacity": 16,
+      "coach": "Marina Costa"
+    },
+    {
+      "id": "s03",
+      "courseId": "yoga",
+      "weekday": 2,
+      "time": "08:00",
+      "capacity": 14,
+      "coach": "Clara Azevedo"
+    },
+    {
+      "id": "s04",
+      "courseId": "ginastica",
+      "weekday": 2,
+      "time": "17:30",
+      "capacity": 18,
+      "coach": "Júlia Mendes"
+    },
+    {
+      "id": "s05",
+      "courseId": "pilates",
+      "weekday": 3,
+      "time": "07:00",
+      "capacity": 10,
+      "coach": "Beatriz Lima"
+    },
+    {
+      "id": "s06",
+      "courseId": "funcional",
+      "weekday": 3,
+      "time": "18:00",
+      "capacity": 16,
+      "coach": "Marina Costa"
+    },
+    {
+      "id": "s07",
+      "courseId": "yoga",
+      "weekday": 4,
+      "time": "08:00",
+      "capacity": 14,
+      "coach": "Clara Azevedo"
+    },
+    {
+      "id": "s08",
+      "courseId": "ginastica",
+      "weekday": 4,
+      "time": "17:30",
+      "capacity": 18,
+      "coach": "Júlia Mendes"
+    },
+    {
+      "id": "s09",
+      "courseId": "pilates",
+      "weekday": 5,
+      "time": "07:00",
+      "capacity": 10,
+      "coach": "Beatriz Lima"
+    },
+    {
+      "id": "s10",
+      "courseId": "funcional",
+      "weekday": 5,
+      "time": "17:00",
+      "capacity": 16,
+      "coach": "Marina Costa"
+    },
+    {
+      "id": "s11",
+      "courseId": "yoga",
+      "weekday": 6,
+      "time": "09:00",
+      "capacity": 14,
+      "coach": "Clara Azevedo"
+    },
+    {
+      "id": "s12",
+      "courseId": "ginastica",
+      "weekday": 6,
+      "time": "10:00",
+      "capacity": 18,
+      "coach": "Júlia Mendes"
+    }
+  ],
+  "plans": [
+    {
+      "id": "essencial",
+      "title": "Essencial",
+      "price": 99.9,
+      "description": "Seu primeiro passo para florescer.",
+      "perks": [
+        "1 modalidade à sua escolha",
+        "Acesso aos horários regulares",
+        "Acompanhamento de frequência",
+        "Área da aluna online"
+      ]
+    },
+    {
+      "id": "equilibrio",
+      "title": "Equilíbrio",
+      "price": 149.9,
+      "description": "Um pouco mais de você, todos os dias.",
+      "perks": [
+        "2 modalidades à sua escolha",
+        "Agendamento pelo site",
+        "Acompanhamento de treinos",
+        "5% de desconto na loja"
+      ],
+      "featured": true
+    },
+    {
+      "id": "integral",
+      "title": "Flo Integral",
+      "price": 189.9,
+      "description": "Liberdade para viver o seu movimento.",
+      "perks": [
+        "Todas as 4 modalidades",
+        "Prioridade no agendamento",
+        "Acompanhamento de treinos",
+        "10% de desconto na loja"
+      ]
+    }
+  ],
+  "courses": [
+    {
+      "id": "funcional",
+      "label": "Funcional",
+      "subtitle": "Força para a vida real.",
+      "description": "Movimento inteligente para desenvolver força, resistência e autonomia no seu ritmo.",
+      "details": "Treinamentos completos com exercícios dinâmicos e adaptações para diferentes níveis. Cada encontro é um convite para descobrir sua força e ganhar confiança.",
+      "image": "/images/funcional.webp",
+      "minutes": 50,
+      "intensity": "Moderada a alta",
+      "coach": "Marina Costa",
+      "tag": "Energia & força",
+      "benefits": [
+        "Fortalecimento global",
+        "Mais disposição",
+        "Condicionamento físico"
+      ]
+    },
+    {
+      "id": "ginastica",
+      "label": "Ginástica",
+      "subtitle": "Leveza que se transforma em energia.",
+      "description": "Aulas coletivas para se movimentar com alegria, flexibilidade e muita disposição.",
+      "details": "Combina mobilidade, coordenação e movimentos aeróbicos em um espaço de incentivo mútuo. Uma experiência dinâmica e acolhedora.",
+      "image": "/images/ginastica.webp",
+      "minutes": 45,
+      "intensity": "Leve a moderada",
+      "coach": "Júlia Mendes",
+      "tag": "Ritmo & vitalidade",
+      "benefits": [
+        "Flexibilidade",
+        "Coordenação motora",
+        "Bem-estar coletivo"
+      ]
+    },
+    {
+      "id": "yoga",
+      "label": "Yoga",
+      "subtitle": "Respire. Conecte. Floresça.",
+      "description": "Uma pausa para equilibrar corpo e mente com presença, consciência e suavidade.",
+      "details": "Práticas guiadas de respiração, posturas e atenção plena. Indicadas para quem busca mais mobilidade, equilíbrio e um momento de conexão consigo.",
+      "image": "/images/yoga.webp",
+      "minutes": 60,
+      "intensity": "Leve a moderada",
+      "coach": "Clara Azevedo",
+      "tag": "Presença & equilíbrio",
+      "benefits": [
+        "Consciência corporal",
+        "Mobilidade e respiração",
+        "Relaxamento"
+      ]
+    },
+    {
+      "id": "pilates",
+      "label": "Pilates",
+      "subtitle": "Fortaleça seu centro.",
+      "description": "Controle, postura e movimentos precisos em uma prática que respeita o seu corpo.",
+      "details": "Exercícios de solo e aparelhos que promovem estabilidade, força e coordenação, com atenção individualizada e progressão consciente.",
+      "image": "/images/pilates.webp",
+      "minutes": 50,
+      "intensity": "Leve a moderada",
+      "coach": "Beatriz Lima",
+      "tag": "Postura & controle",
+      "benefits": [
+        "Fortalecimento do core",
+        "Consciência postural",
+        "Estabilidade"
+      ]
+    }
+  ],
+  "demoUsers": [
+    {
+      "id": "u-aluna",
+      "name": "Ana Beatriz",
+      "email": "aluna@flostudio.com",
+      "role": "member",
+      "memberId": "m1"
+    },
+    {
+      "id": "u-treinadora",
+      "name": "Marina Costa",
+      "email": "treinadora@flostudio.com",
+      "role": "trainer"
+    },
+    {
+      "id": "u-admin",
+      "name": "Fernanda Alves",
+      "email": "admin@flostudio.com",
+      "role": "admin"
+    }
+  ]
+}

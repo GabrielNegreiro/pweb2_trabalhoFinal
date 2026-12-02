@@ -1,0 +1,13 @@
+import { Router } from 'express';
+import * as v from '../../shared/validation.js';
+import { route,result,fail,found,allow,own,staff,mid,view,memberSelect,productView,orderView,issue,activeMember,makeMember,bump,cachedWorkouts } from '../studio/studio.shared.js';
+import { hashPassword,verifyPassword,digest } from '../../shared/security.js';
+import { randomBytes } from 'node:crypto';
+import { AppError } from '../../shared/errors/app-error.js';
+import { logger } from '../../config/logger.js';
+const dummy=hashPassword(randomBytes(32).toString('hex'));
+export const authRouter=Router();
+route(authRouter,'post','/login',async({tx,req,token})=>{const {email,password}=v.login.parse(req.body);const now=new Date();const a=await tx.attempt.findUnique({where:{email}});if(a&&a.until>now&&a.failures>=5)fail(429,'Muitas tentativas. Aguarde 15 minutos.');const user=await tx.user.findUnique({where:{email},include:{member:true}});const valid=await verifyPassword(password,user?.passwordHash??await dummy);if(!user||!valid||(user.role==='MEMBER'&&!user.member?.active)){const failures=a&&a.until>now?a.failures+1:1;const until=new Date(Date.now()+900000);await tx.attempt.upsert({where:{email},create:{email,failures,until},update:{failures,until}});logger.warn('auth_failure');return {data:null,error:new AppError(401,'UNAUTHENTICATED','E-mail ou senha inválidos.')};}await tx.attempt.deleteMany({where:{email}});return {data:{user:view(user)},token:await issue(tx,user.id,token)};},true);
+route(authRouter,'post','/register',async({tx,req,token})=>{const {password,...data}=v.register.parse(req.body);const {user}=await makeMember(tx,{...data,phone:'',active:true},password);return {data:{user:view(user)},status:201,token:await issue(tx,user.id,token)};},true);
+route(authRouter,'get','/me',({u})=>result(view(u)));
+route(authRouter,'post','/logout',async({tx,token})=>{await tx.token.deleteMany({where:{digest:digest(token)}});return {data:{ok:true},token:''};});

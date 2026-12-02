@@ -1,0 +1,33 @@
+// Execute APENAS em ambiente acadêmico com seed de demonstração e banco descartável.
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+const base=(process.env.FLO_TEST_URL||'http://localhost:8080')+'/api/v1';
+const password=process.env.FLO_DEMO_PASSWORD||'FloStudio2026!Demo';
+const suffix=randomUUID().slice(0,8);
+function client(){let cookie='';return async(method,path,body,status=200)=>{const r=await fetch(base+path,{method,headers:{'X-Flo-Client':'web',...(cookie?{Cookie:cookie}:{}),...(body!==undefined?{'Content-Type':'application/json'}:{})},...(body!==undefined?{body:JSON.stringify(body)}:{})});const set=r.headers.get('set-cookie');if(set)cookie=set.split(';')[0];const json=await r.json();assert.equal(r.status,status,`${method} ${path}: ${JSON.stringify(json)}`);assert.equal(json.success,status<400);return {data:json.data,headers:r.headers};};}
+const anon=client(),admin=client(),trainer=client(),member=client(),other=client();
+const login=(c,email)=>c('POST','/auth/login',{email,password});
+await anon('GET','/health');await anon('GET','/ready');await anon('GET','/members',undefined,401);
+assert.equal((await anon('GET','/products')).data.length>=11,true);await anon('GET','/sessions');
+await login(admin,'admin@flostudio.com');await login(trainer,'treinadora@flostudio.com');await login(member,'aluna@flostudio.com');
+assert.equal((await member('GET','/auth/me')).data.role,'member');await member('GET','/members',undefined,403);
+await trainer('POST','/members',{},403);await member('PATCH','/members/me',{active:true},400);
+const email=`test-${suffix}@example.com`;await other('POST','/auth/register',{name:'Teste Integração',email,password,plan:'integral'},201);const m=(await other('GET','/members/me')).data;
+await other('PATCH','/members/me',{phone:'123456'});await admin('PATCH','/members/'+m.id,{name:'Aluna Integração'});
+await anon('POST','/auth/register',{name:'Teste',email,password},409);await anon('POST','/auth/register',{name:'Teste',email:'evil@example.com',password,role:'admin'},400);
+const workout={memberId:m.id,title:'Teste',category:'yoga',description:'Exercício',scheduledAt:new Date().toISOString(),duration:30};
+await member('POST','/workouts',workout,403);const w=(await trainer('POST','/workouts',workout,201)).data;
+await member('GET','/workouts/'+w.id,undefined,403);assert.ok((await other('GET','/workouts/me')).data.some(x=>x.id===w.id));
+const hits=new Map();for(let i=0;i<8;i++){const r=await trainer('GET','/workouts');hits.set(r.headers.get('x-instance'),r.headers.get('x-flo-cache'));}assert.ok([...hits.values()].includes('HIT'));
+await trainer('PATCH','/workouts/'+w.id,{title:'Atualizado'});for(let i=0;i<4;i++){const r=await trainer('GET','/workouts');assert.equal(r.data.find(x=>x.id===w.id).title,'Atualizado');}await trainer('DELETE','/workouts/'+w.id);
+await member('POST','/checkins',{memberId:m.id,category:'yoga'},403);const ch=(await other('POST','/checkins',{memberId:m.id,category:'yoga'},201)).data;await trainer('DELETE','/checkins/'+ch.id);
+const s=(await anon('GET','/sessions')).data.find(x=>x.available>0);const b=(await other('POST','/bookings',{sessionId:s.id},201)).data;await other('POST','/bookings',{sessionId:s.id},409);await member('DELETE','/bookings/'+b.id,undefined,403);await other('DELETE','/bookings/'+b.id);
+const p=(await admin('POST','/products',{name:'Produto teste '+suffix,category:'roupas',price:12.34,description:'',image:'/products/top.svg',options:['P','M'],stock:2},201)).data;
+await other('POST','/orders',{items:[{id:p.id,option:'P',quantity:2},{id:p.id,option:'M',quantity:1}]},409);assert.equal((await anon('GET','/products/'+p.id)).data.stock,2);
+const o=(await other('POST','/orders',{items:[{id:p.id,option:'P',quantity:2}]},201)).data;assert.equal(o.total,24.68);assert.equal((await anon('GET','/products/'+p.id)).data.stock,0);await other('PATCH','/orders/'+o.id,{status:'Concluído'},403);await admin('PATCH','/orders/'+o.id,{status:'Concluído'});await trainer('GET','/orders',undefined,403);await admin('DELETE','/products/'+p.id);
+const c=(await anon('POST','/contacts',{name:'Teste Integração',email,message:'Mensagem de teste'},201)).data;assert.ok((await admin('GET','/contacts')).data.some(x=>x.id===c.id));await member('GET','/contacts',undefined,403);
+const bad=client();for(let i=0;i<5;i++)await bad('POST','/auth/login',{email:`bad-${suffix}@example.com`,password:'errada'},401);await bad('POST','/auth/login',{email:`bad-${suffix}@example.com`,password:'errada'},429);
+await admin('PATCH','/members/'+m.id,{active:false});await other('GET','/auth/me',undefined,401);await admin('DELETE','/members/'+m.id);
+await member('POST','/auth/logout');await member('GET','/auth/me',undefined,401);
+if(process.env.FLO_REQUIRE_REPLICAS!=='0')assert.ok(hits.size>=2,`Esperadas duas réplicas, obtidas ${[...hits.keys()]}`);
+console.log('Integração aprovada. Instâncias observadas:',[...hits.keys()]);

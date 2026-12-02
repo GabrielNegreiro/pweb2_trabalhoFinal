@@ -1,0 +1,1 @@
+2026-11-30 — extensão Flo Studio: autenticação opaca, RBAC, Zod, CRUD, frequência, reservas, loja, contatos, migrações PostgreSQL, seed, cache versionado e Compose com duas réplicas. Frontend integrado. Validação parcial: ver docs/VALIDACAO.md.

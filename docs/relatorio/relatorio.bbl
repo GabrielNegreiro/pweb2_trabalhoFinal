@@ -1,0 +1,10 @@
+\begin{thebibliography}{8}
+\bibitem{docker} Docker. \emph{Docker Compose documentation}. \url{https://docs.docker.com/compose/}.
+\bibitem{express} Express. \emph{Express 5.x API Reference}. \url{https://expressjs.com/en/5x/api.html}.
+\bibitem{nginx} NGINX. \emph{HTTP Load Balancing}. \url{https://nginx.org/en/docs/http/load_balancing.html}.
+\bibitem{node} OpenJS Foundation. \emph{Node.js Crypto API}. \url{https://nodejs.org/docs/latest-v22.x/api/crypto.html}.
+\bibitem{asvs2025} OWASP Foundation. \emph{Application Security Verification Standard, version 5.0.0}. 2025. \url{https://asvs.owasp.org/}.
+\bibitem{postgres} PostgreSQL Global Development Group. \emph{PostgreSQL 17 Documentation}. \url{https://www.postgresql.org/docs/17/}.
+\bibitem{prisma} Prisma. \emph{Prisma ORM documentation}. \url{https://www.prisma.io/docs/orm}.
+\bibitem{proposta} Evandro J. R. Silva. \emph{Trabalho Final: Programação para a Web II}. Universidade Federal do Piauí, Campus Senador Helvídio Nunes de Barros, 2026. Enunciado fornecido à equipe.
+\end{thebibliography}

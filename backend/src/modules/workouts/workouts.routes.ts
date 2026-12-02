@@ -1,0 +1,10 @@
+import { Router } from 'express';
+import * as v from '../../shared/validation.js';
+import { route,result,fail,found,allow,own,staff,mid,view,memberSelect,productView,orderView,issue,activeMember,makeMember,bump,cachedWorkouts } from '../studio/studio.shared.js';
+export const workoutsRouter=Router();
+route(workoutsRouter,'get','/me',async({tx,u,res})=>result(await cachedWorkouts(tx,u,res,true)));
+route(workoutsRouter,'get','/',async({tx,u,res})=>result(await cachedWorkouts(tx,u,res,false)));
+route(workoutsRouter,'get','/:id',async({tx,u,id})=>{const w=found(await tx.workout.findUnique({where:{id}}));own(u,w.memberId);return result(w);});
+route(workoutsRouter,'post','/',async({tx,u,req})=>{staff(u);const data=v.workout.parse(req.body);await activeMember(tx,data.memberId);const w=await tx.workout.create({data});await bump(tx);return result(w,201);});
+route(workoutsRouter,'patch','/:id',async({tx,u,id,req})=>{staff(u);const data=v.workout.partial().parse(req.body);if(data.memberId)await activeMember(tx,data.memberId);const w=await tx.workout.update({where:{id},data});await bump(tx);return result(w);});
+route(workoutsRouter,'delete','/:id',async({tx,u,id})=>{staff(u);await tx.workout.delete({where:{id}});await bump(tx);return result({ok:true});});

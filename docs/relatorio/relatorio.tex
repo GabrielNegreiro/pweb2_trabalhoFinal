@@ -1,0 +1,133 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,tabularx,array}
+\usepackage{hyperref,url}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+setlength{\emergencystretch}{3em}
+\setlist{nosep}
+\newcommand{\code}[1]{\texttt{#1}}
+\begin{document}
+\begin{titlepage}
+\centering
+{\large Universidade Federal do Piauí\\Campus Senador Helvídio Nunes de Barros\\Bacharelado em Sistemas de Informação\par}
+\vspace{1.6cm}
+{\large Programação para a Web II\\Professor: Evandro J. R. Silva\par}
+\vfill
+{\Huge\bfseries Flo Studio\par}
+\vspace{.35cm}
+{\Large API RESTful para gerenciamento de uma academia feminina\par}
+\vspace{.6cm}
+{\large Relatório técnico do trabalho final\par}
+\vfill
+\textbf{Integrantes:}\\[3pt]
+[Preencher nomes completos da equipe]\\[12pt]
+Picos -- PI\\2026
+\end{titlepage}
+\section{Introdução e escopo}
+O Flo Studio é um sistema de gestão de academia voltado ao público feminino, com quatro modalidades: funcional, ginástica, yoga e Pilates. A aplicação reúne um site público, área da aluna, painel da instrutora e painel administrativo. A implementação atende à proposta de desenvolvimento de API RESTful da disciplina \cite{proposta}, com foco em arquitetura, segurança, persistência, desempenho e implantação reproduzível.
+
+A base do backend fornecida pela equipe já continha infraestrutura Express, conexão Prisma/PostgreSQL, logging, tratamento de erros e sondas de saúde, mas os módulos de autenticação, membros, treinos e check-ins ainda não tinham operações. O frontend apresentava as interfaces e dados de demonstração. A extensão implementa as operações reais e conecta o frontend à API, preservando as folhas de estilo e os arquivos públicos originais.
+
+\section{Arquitetura e tecnologias}
+A solução utiliza um monólito modular, replicado em dois processos HTTP independentes. O frontend React com TypeScript é compilado pelo Vite e servido por Nginx, que também realiza o proxy reverso e a distribuição de requisições. O backend mantém as tecnologias e versões do repositório de referência: Node.js (container 22), TypeScript 5.9.3, Express 5.1.0, Prisma 7.10.1 com adapter pg, PostgreSQL 17, Zod 4.6.7, Helmet 8.1.0, Pino 10.1.0 e pino-http 11.0.0, Vitest 4.1.12 e Supertest 7.1.4. O uso de ORM reduz manipulação direta de SQL e fornece uma interface tipada para persistência \cite{express,prisma,postgres}.
+
+\begin{center}
+\begin{tikzpicture}[node distance=0.65cm and 1.2cm,box/.style={draw,rounded corners=2pt,align=center,minimum width=4.2cm,minimum height=.85cm,fill=black!4},arr/.style={-{Latex[length=2mm]},thick}]
+\node[box] (client) {Navegador\\React + TypeScript};
+\node[box,below=of client] (proxy) {Nginx\\SPA / proxy round-robin};
+\node[box,below left=of proxy,xshift=1.1cm] (api1) {Express API 1\\Cache local};
+\node[box,below right=of proxy,xshift=-1.1cm] (api2) {Express API 2\\Cache local};
+\node[box,below=1.5cm of proxy,yshift=-1.65cm] (db) {PostgreSQL 17\\Prisma / volume persistente};
+\draw[arr] (client)--(proxy);\draw[arr] (proxy)--(api1);\draw[arr] (proxy)--(api2);\draw[arr] (api1)--(db);\draw[arr] (api2)--(db);
+\end{tikzpicture}
+\end{center}
+\textbf{Organização.} O diretório \code{backend/src} mantém configuração, acesso ao banco, middlewares, módulos de domínio e utilitários compartilhados. As rotas de autenticação, membros, treinos e check-ins têm módulos próprios; funcionalidades complementares estão no módulo studio. O arquivo \code{studio.shared.ts} concentra o envoltório transacional, autenticação, autorização e cache. O frontend usa \code{StudioContext} e uma função de requisição centralizada para integrar as telas.
+
+\section{Recursos e autorização}
+A API está versionada em \code{/api/v1}. O quadro resume o acesso por papel; staff corresponde à administração e à instrutora. O perfil é determinado exclusivamente pelo servidor.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{3.1cm}X X@{}}\toprule
+\textbf{Recurso} & \textbf{Operações} & \textbf{Acesso}\\\midrule
+Autenticação & Login, cadastro, sessão atual, logout & Cadastro público cria apenas member; sessão privada\\
+Membros & Cadastro, consulta, alteração, exclusão & Staff consulta; admin administra; aluna consulta e altera seu telefone\\
+Treinos & Cadastro, consulta, alteração, exclusão & Staff administra; aluna consulta apenas os próprios\\
+Check-ins & Registro, consulta e exclusão & Staff administra; aluna registra e consulta os próprios\\
+Aulas & Grade, vagas, reserva e cancelamento & Grade pública; aluna reserva/cancela suas aulas\\
+Loja & Catálogo, estoque e pedidos & Catálogo público; admin gerencia; aluna compra e consulta seus pedidos\\
+Contato & Envio e leitura & Público envia; admin consulta\\
+Indicadores & Agregação de registros na interface & Staff/admin conforme painel\\\bottomrule
+\end{tabularx}\end{center}
+
+Os pedidos são acadêmicos, sem cobrança financeira. A API calcula o total a partir do preço persistido, valida as opções e debita o estoque na mesma transação. A grade é semanal recorrente: reservas são vinculadas à turma, não a uma data de calendário específica. Os textos dos planos e modalidades são informativos; não há cobrança de assinatura, desconto automático, prioridade ou restrição por modalidade contratada.
+
+\section{Pipeline de middlewares e respostas}
+A ordem foi definida para garantir observabilidade, tratamento de entrada e proteção antes das regras de negócio. O Express encaminha falhas ao middleware final \cite{express}.
+\begin{enumerate}
+\item Pino HTTP registra ID, método, caminho, duração e status. Não são registrados corpos, cookies e credenciais.
+\item Helmet adiciona cabeçalhos de segurança; CORS restringe origens conforme configuração.
+\item Express interpreta JSON e limita o corpo a 64 KiB.
+\item Verificação de origem e cabeçalho \code{X-Flo-Client} nas mutações; resposta sem cache HTTP.
+\item O envoltório das rotas valida a sessão quando privada; autorização por papel e por objeto ocorre antes da operação. Zod aplica esquema estrito, normalização de e-mail, remoção de espaços em textos e restrição de tipos, tamanhos, opções e campos. Senhas não são alteradas.
+\item Prisma executa a operação; mutações usam transação para atomicidade. Rotas inexistentes e exceções são tratadas no final por middlewares dedicados.
+\end{enumerate}
+Sucesso utiliza \code{success: true} e \code{data}; erro utiliza \code{success: false} e objeto \code{error} com código e mensagem. São utilizados HTTP 200/201 para sucesso, 400 para dados inválidos, 401 para ausência de sessão, 403 para ausência de permissão, 404 para recurso inexistente, 409 para conflitos, 413/415 para entrada inadequada, 429 para excesso de tentativas, 500 para falha interna e 503 para indisponibilidade do banco. Stack traces não são devolvidos ao cliente.
+
+\section{Persistência e concorrência}
+O PostgreSQL armazena usuários, membros, treinos, check-ins, sessões de autenticação, tentativas de login, turmas, reservas, produtos, pedidos, contatos e metadados. A migração inicial do repositório é mantida; a segunda migração adapta as colunas e relações ao contrato do frontend e substitui o papel RECEPTIONIST por MEMBER. Contas do papel membro sem vínculo ativo não autenticam. Chaves estrangeiras, unicidade de e-mail, índices e unicidade de reserva protegem a integridade. O seed cadastra catálogo e grade e, em modo acadêmico, registros e três contas de exemplo.
+
+Operações de escrita usam transações Prisma e um advisory lock transacional do PostgreSQL compartilhado pelas réplicas \cite{postgres,prisma}. A escolha é simples para uma aplicação de pequeno porte e evita condições de corrida entre reservas e estoque, mas serializa as escritas e limita a escalabilidade. A exclusão administrativa de membro é destrutiva, com cascata dos registros vinculados; a desativação é preferível quando se pretende preservar histórico.
+
+\section{Segurança e OWASP ASVS}
+Foram selecionados oito controles da versão 5.0.0 do OWASP ASVS \cite{asvs2025}. O quadro descreve o mecanismo implementado; trata-se de mapeamento de código, não de certificação ou auditoria integral.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{2.55cm}X@{}}\toprule
+\textbf{ID (v5.0.0)} & \textbf{Implementação e justificativa}\\\midrule
+1.2.4 & Consultas Prisma e SQL fixo/tagged; entradas não são concatenadas em comandos SQL.\\
+6.2.1 & Zod exige mínimo de oito caracteres para novas senhas.\\
+6.2.5 & Não se exigem classes arbitrárias de caracteres.\\
+6.2.8 & Senha verificada exatamente como recebida, sem trim ou truncamento.\\
+6.2.9 & Aceita senhas de até 256 caracteres.\\
+8.2.1 & Autorização por operação via papel no servidor.\\
+8.2.2 & Autorização por objeto: filtros por titular e verificação de propriedade.\\
+8.3.1 & A API realiza as verificações, independentemente dos controles visuais do React.\\\bottomrule
+\end{tabularx}\end{center}
+
+Senhas usam scrypt com salt individual e comparação em tempo constante \cite{node}. O login gera token opaco aleatório de 256 bits; somente o digest SHA-256 é persistido. O cookie possui HttpOnly, SameSite Strict e duração de uma hora; Secure é configurável para HTTPS. Logout e desativação revogam sessões. Após cinco tentativas inválidas por e-mail, novas tentativas ficam limitadas durante 15 minutos. A proteção por origem/cabeçalho complementa a proteção contra CSRF. Para produção seriam necessários TLS real, credenciais exclusivas, mitigação de abuso por IP, MFA conforme risco, verificação de senhas comprometidas e política de retenção de dados.
+
+\section{Caching e balanceamento}
+A listagem de treinos é armazenada em memória em cada réplica, separada por identificador da aluna ou grupo staff. O TTL é de 30 segundos, com limite de 256 chaves. Um contador de versão compartilhado no PostgreSQL é incrementado na mesma transação que altera treino ou exclui membro. Cada consulta verifica a versão, permitindo invalidar caches locais em todas as réplicas. O cabeçalho \code{X-Flo-Cache} permite observar HIT/MISS. A estratégia reduz consultas aos registros de treinos, embora ainda consulte metadados e autenticação no banco.
+
+Nginx distribui requisições em round-robin para api1 e api2 \cite{nginx}. Como as sessões e dados persistem no banco compartilhado, não é necessária afinidade de sessão. O cabeçalho \code{X-Instance} permite identificar a réplica que respondeu. A configuração de Compose contém PostgreSQL, serviço de migração/seed, duas APIs e frontend/proxy, com verificações de saúde \cite{docker}.
+
+\section{Execução e implantação}
+A partir da raiz do projeto, com Docker Desktop iniciado e acesso à internet para instalar as dependências, executar:
+\begin{verbatim}
+docker compose up --build -d
+docker compose ps -a
+\end{verbatim}
+Acessar \url{http://localhost:8080}. O serviço migrate deve terminar com sucesso antes das APIs. Contas acadêmicas: \code{aluna@flostudio.com}, \code{treinadora@flostudio.com} e \code{admin@flostudio.com}, todas com senha \code{FloStudio2026!Demo}. As contas são exclusivamente demonstrativas. O README descreve também a execução local separada com Node e PostgreSQL.
+
+Para demonstrar o balanceamento, realizar diversas chamadas a \code{/api/v1/health} e observar a alternância de X-Instance. Para o cache, consultar treinos repetidamente e observar HIT, editar um treino e verificar os dados atualizados nas réplicas. Para a persistência, cadastrar membro, parar os containers sem remover o volume, reiniciar e consultar novamente. O script \code{node tests/integration.mjs} automatiza verificações de integração em ambiente descartável.
+
+\section{Processo de desenvolvimento e validação}
+A principal decisão foi aproveitar o esqueleto de backend fornecido e manter suas tecnologias, em vez de alterar a stack. O modelo relacional foi estendido para aderir aos tipos do frontend. A integração removeu os dados operacionais simulados do navegador; apenas a sacola temporária é local. Foram mantidos os ativos públicos e o CSS byte a byte; estados de carregamento, credenciais reais, campo de senha para cadastro administrativo e acesso às mensagens foram ajustados sem redefinir a identidade visual.
+
+A dificuldade central foi compatibilizar os campos e papéis do modelo inicial com as telas e proteger operações concorrentes de pedidos e reservas. Foram utilizadas migrações incrementais, esquemas de validação, transações e cache versionado. No ambiente de preparação houve bloqueio de acesso ao registro npm e ausência de Docker/PostgreSQL. Por isso, a validação executada restringiu-se à checagem de tipos do frontend, transpilação sintática do backend, testes isolados da criptografia Node.js, parsing do Compose e comparação dos ativos originais. O build completo, geração do Prisma, migração, Vitest e testes com PostgreSQL/Nginx precisam ser realizados localmente antes de declarar o sistema validado de ponta a ponta.
+
+\textbf{Divisão de tarefas:} [Preencher com os nomes e a contribuição efetiva de cada integrante. Não foi possível inferir a divisão real a partir dos arquivos.] Recomenda-se registrar desenvolvimento do frontend, backend, segurança, banco, implantação, testes e documentação conforme o trabalho efetivo da equipe.
+
+\textbf{Aprendizados e melhorias:} separação de responsabilidades, controle de acesso no servidor, modelagem relacional, invalidação distribuída e reprodução de ambiente. Como evolução, recomenda-se granularidade de locks, paginação, monitoramento, testes end-to-end de navegador, HTTPS e CI/CD. O deploy em nuvem não foi realizado; Docker Compose foi escolhido como ambiente reproduzível, alternativa admitida no enunciado.
+
+\textbf{Repositório:} \url{https://github.com/GabrielNegreiro/pweb2_trabalhoFinal}. A publicação da versão final na branch da equipe ainda precisa ser feita pelos integrantes.
+\bibliographystyle{plain}
+\bibliography{referencias}
+\end{document}

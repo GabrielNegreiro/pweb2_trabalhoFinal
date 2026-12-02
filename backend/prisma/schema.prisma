@@ -1,0 +1,137 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+}
+enum UserRole {
+  ADMIN
+  TRAINER
+  MEMBER
+}
+model User {
+  id String @id @default(uuid())
+  name String @db.VarChar(150)
+  email String @unique @db.VarChar(255)
+  passwordHash String @map("password_hash") @db.VarChar(255)
+  role UserRole @default(MEMBER)
+  memberId String? @unique @map("member_id")
+  member Member? @relation(fields:[memberId], references:[id], onDelete:Cascade)
+  tokens Token[]
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  @@map("users")
+}
+model Member {
+  id String @id @default(uuid())
+  name String @db.VarChar(150)
+  email String @unique @db.VarChar(255)
+  phone String @default("") @db.VarChar(40)
+  birthDate DateTime? @map("birth_date") @db.Date
+  plan String @default("essencial")
+  active Boolean @default(true)
+  joinedAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  user User?
+  workouts Workout[]
+  checkIns CheckIn[]
+  bookings Booking[]
+  orders Order[]
+  @@index([active])
+  @@map("members")
+}
+model Workout {
+  id String @id @default(uuid())
+  memberId String @map("member_id")
+  title String @map("name") @db.VarChar(150)
+  category String @default("funcional")
+  description String @default("") @db.Text
+  scheduledAt DateTime @default(now()) @map("scheduled_at")
+  duration Int @default(50)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  member Member @relation(fields:[memberId], references:[id], onDelete:Cascade)
+  @@index([memberId])
+  @@map("workouts")
+}
+model CheckIn {
+  id String @id @default(uuid())
+  memberId String @map("member_id")
+  category String @default("funcional")
+  checkedInAt DateTime @default(now()) @map("checked_in_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  member Member @relation(fields:[memberId], references:[id], onDelete:Cascade)
+  @@index([memberId,checkedInAt])
+  @@map("check_ins")
+}
+model Token {
+  digest String @id
+  userId String @map("user_id")
+  expires DateTime
+  user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+  @@index([expires])
+  @@map("tokens")
+}
+model Attempt {
+  email String @id
+  failures Int
+  until DateTime
+  @@map("attempts")
+}
+model ClassSession {
+  id String @id
+  courseId String @map("course_id")
+  weekday Int
+  time String
+  capacity Int
+  coach String
+  bookings Booking[]
+  @@map("sessions")
+}
+model Booking {
+  id String @id @default(uuid())
+  memberId String @map("member_id")
+  sessionId String @map("session_id")
+  member Member @relation(fields:[memberId],references:[id],onDelete:Cascade)
+  session ClassSession @relation(fields:[sessionId],references:[id],onDelete:Restrict)
+  @@unique([memberId,sessionId])
+  @@index([sessionId])
+  @@map("bookings")
+}
+model Product {
+  id String @id @default(uuid())
+  name String
+  category String
+  price Int
+  description String
+  image String
+  options String[]
+  badge String?
+  stock Int
+  position Int @default(1000)
+  @@map("products")
+}
+model Order {
+  id String @id @default(uuid())
+  memberId String @map("member_id")
+  date DateTime @default(now())
+  total Int
+  status String
+  items Json
+  member Member @relation(fields:[memberId],references:[id],onDelete:Cascade)
+  @@index([memberId])
+  @@map("orders")
+}
+model Contact {
+  id String @id @default(uuid())
+  name String
+  email String
+  message String
+  createdAt DateTime @default(now()) @map("created_at")
+  @@map("contacts")
+}
+model Metadata {
+  key String @id
+  value Int
+  @@map("metadata")
+}

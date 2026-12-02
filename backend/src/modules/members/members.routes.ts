@@ -1,0 +1,11 @@
+import { Router } from 'express';
+import * as v from '../../shared/validation.js';
+import { route,result,fail,found,allow,own,staff,mid,view,memberSelect,productView,orderView,issue,activeMember,makeMember,bump,cachedWorkouts } from '../studio/studio.shared.js';
+export const membersRouter=Router();
+route(membersRouter,'get','/me',async({tx,u})=>result(found(await tx.member.findUnique({where:{id:mid(u)},select:memberSelect}))));
+route(membersRouter,'get','/',async({tx,u})=>{staff(u);return result(await tx.member.findMany({select:memberSelect,orderBy:{joinedAt:'asc'}}));});
+route(membersRouter,'get','/:id',async({tx,u,id})=>{staff(u);return result(found(await tx.member.findUnique({where:{id},select:memberSelect})));});
+route(membersRouter,'post','/',async({tx,u,req})=>{allow(u,'ADMIN');const {password,...data}=v.newMember.parse(req.body);return result((await makeMember(tx,data,password)).member,201);});
+route(membersRouter,'patch','/me',async({tx,u,req})=>result(await tx.member.update({where:{id:mid(u)},data:v.phone.parse(req.body),select:memberSelect})));
+route(membersRouter,'patch','/:id',async({tx,u,id,req})=>{allow(u,'ADMIN');const data=v.member.partial().parse(req.body);found(await tx.member.findUnique({where:{id}}));if(data.email){const owner=await tx.user.findUnique({where:{email:data.email}});if(owner&&owner.memberId!==id)fail(409,'E-mail já cadastrado.');}const m=await tx.member.update({where:{id},data,select:memberSelect});await tx.user.updateMany({where:{memberId:id},data:{name:data.name,email:data.email}});if(data.active===false)await tx.token.deleteMany({where:{user:{memberId:id}}});return result(m);});
+route(membersRouter,'delete','/:id',async({tx,u,id})=>{allow(u,'ADMIN');await tx.member.delete({where:{id}});await bump(tx);return result({ok:true});});
