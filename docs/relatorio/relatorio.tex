@@ -126,7 +126,7 @@ Outra dificuldade decorreu da necessidade de compartilhar informações entre du
 \textbf{Divisão de tarefas:}
 A Tabela~\ref{tab:divisao} apresenta uma a organização das responsabilidades.
 \begin{table}[!htbp]
-\centering\caption{Proposta de divisão de responsabilidades (a confirmar)}\label{tab:divisao}
+\centering\caption{Proposta de divisão de responsabilidades}\label{tab:divisao}
 \small\begin{tabularx}{\linewidth}{@{}p{5cm}Y@{}}\toprule
 \textbf{Integrante}&\textbf{Atividades propostas}\\\midrule
 Gabriel Santana Paz Landim Negreiros & Estrutura da API, modelagem relacional, migrações, containerização e demonstração da integração.\\
@@ -134,8 +134,11 @@ Lucrécia Mercês da Silva Rocha Dias & Interface e integração com a API, espe
 Ambos & Construção da API, Revisão dos requisitos e testes locais.\\\bottomrule
 \end{tabularx}
 \end{table}
-\textbf{Aprendizados e melhorias:} separação de responsabilidades, controle de acesso no servidor, modelagem relacional, invalidação distribuída e reprodução de ambiente. Como evolução, recomenda-se granularidade de locks, paginação, monitoramento, testes end-to-end de navegador, HTTPS e CI/CD. O deploy em nuvem não foi realizado; Docker Compose foi escolhido como ambiente reproduzível, alternativa admitida no enunciado.
-
+\textbf{Aprendizados e melhorias:} Como evoluções, destacam-se testes automatizados de ponta a ponta, validação
+concorrente sob carga, paginação das listagens, locks mais granulares, métricas de latên-
+cia e vazão, HTTPS, recuperação de senha, autenticação multifator, políticas de retenção
+de dados e um pipeline de integração e entrega contínuas. Tais melhorias ampliariam a
+robustez da solução em um ambiente de produção.
 \textbf{Repositório:} \url{https://github.com/GabrielNegreiro/pweb2_trabalhoFinal}. A publicação da versão final na branch da equipe ainda precisa ser feita pelos integrantes.
 \bibliographystyle{plain}
 \bibliography{referencias}
