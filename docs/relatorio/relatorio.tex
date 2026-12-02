@@ -119,12 +119,21 @@ Acessar \url{http://localhost:8080}. O serviço migrate deve terminar com sucess
 Para demonstrar o balanceamento, realizar diversas chamadas a \code{/api/v1/health} e observar a alternância de X-Instance. Para o cache, consultar treinos repetidamente e observar HIT, editar um treino e verificar os dados atualizados nas réplicas. Para a persistência, cadastrar membro, parar os containers sem remover o volume, reiniciar e consultar novamente. O script \code{node tests/integration.mjs} automatiza verificações de integração em ambiente descartável.
 
 \section{Processo de desenvolvimento e validação}
-A principal decisão foi aproveitar o esqueleto de backend fornecido e manter suas tecnologias, em vez de alterar a stack. O modelo relacional foi estendido para aderir aos tipos do frontend. A integração removeu os dados operacionais simulados do navegador; apenas a sacola temporária é local. Foram mantidos os ativos públicos e o CSS byte a byte; estados de carregamento, credenciais reais, campo de senha para cadastro administrativo e acesso às mensagens foram ajustados sem redefinir a identidade visual.
+A primeira dificuldade identificada foi compatibilizar os dados e papéis do backend inicial com as estruturas do frontend, especialmente o vínculo entre conta de usuário e cadastro de aluna. A solução consistiu em estender o esquema Prisma, manter a migração inicial e introduzir uma migração complementar. A integração também exigiu substituir as fontes de dados simuladas por requisições reais e tratar sessões, estados de carregamento e falhas de comunicação, preservando os elementos visuais existentes.
 
-A dificuldade central foi compatibilizar os campos e papéis do modelo inicial com as telas e proteger operações concorrentes de pedidos e reservas. Foram utilizadas migrações incrementais, esquemas de validação, transações e cache versionado. No ambiente de preparação houve bloqueio de acesso ao registro npm e ausência de Docker/PostgreSQL. Por isso, a validação executada restringiu-se à checagem de tipos do frontend, transpilação sintática do backend, testes isolados da criptografia Node.js, parsing do Compose e comparação dos ativos originais. O build completo, geração do Prisma, migração, Vitest e testes com PostgreSQL/Nginx precisam ser realizados localmente antes de declarar o sistema validado de ponta a ponta.
+Outra dificuldade decorreu da necessidade de compartilhar informações entre duas réplicas, sem permitir que alterações de estoque, vagas ou treinos produzissem inconsistências. A combinação de transações, bloqueio de escrita compartilhado e contador de versão do cache constitui a solução adotada. O bloqueio global privilegia simplicidade e consistência no escopo acadêmico, em detrimento de maior paralelismo.
 
-\textbf{Divisão de tarefas:} [Preencher com os nomes e a contribuição efetiva de cada integrante. Não foi possível inferir a divisão real a partir dos arquivos.] Recomenda-se registrar desenvolvimento do frontend, backend, segurança, banco, implantação, testes e documentação conforme o trabalho efetivo da equipe.
-
+\textbf{Divisão de tarefas:}
+A Tabela~\ref{tab:divisao} apresenta uma a organização das responsabilidades.
+\begin{table}[!htbp]
+\centering\caption{Proposta de divisão de responsabilidades (a confirmar)}\label{tab:divisao}
+\small\begin{tabularx}{\linewidth}{@{}p{5cm}Y@{}}\toprule
+\textbf{Integrante}&\textbf{Atividades propostas}\\\midrule
+Gabriel Santana Paz Landim Negreiros & Estrutura da API, modelagem relacional, migrações, containerização e demonstração da integração.\\
+Lucrécia Mercês da Silva Rocha Dias & Interface e integração com a API, especificação dos recursos, revisão de segurança e documentação técnica.\\
+Ambos & Construção da API, Revisão dos requisitos e testes locais.\\\bottomrule
+\end{tabularx}
+\end{table}
 \textbf{Aprendizados e melhorias:} separação de responsabilidades, controle de acesso no servidor, modelagem relacional, invalidação distribuída e reprodução de ambiente. Como evolução, recomenda-se granularidade de locks, paginação, monitoramento, testes end-to-end de navegador, HTTPS e CI/CD. O deploy em nuvem não foi realizado; Docker Compose foi escolhido como ambiente reproduzível, alternativa admitida no enunciado.
 
 \textbf{Repositório:} \url{https://github.com/GabrielNegreiro/pweb2_trabalhoFinal}. A publicação da versão final na branch da equipe ainda precisa ser feita pelos integrantes.
