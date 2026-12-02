@@ -39,4 +39,4 @@ Na raiz, `docker compose up -d postgres` (ou configure PostgreSQL 17 local na po
 
 Demonstração local HTTP. Para uso real: volume novo, `FLO_DEMO=0`, `VITE_DEMO_ACCOUNTS=false`, `FLO_ADMIN_EMAIL`, `FLO_ADMIN_PASSWORD` forte (15+ caracteres), senha de banco própria (URL-encode quando necessário), HTTPS real e `FLO_SECURE_COOKIE=1`; não exponha PostgreSQL. Alterar o modo não apaga as contas já existentes. Planos e modalidades têm conteúdo informativo; grade recorrente sem calendário por data; pedidos sem pagamento real (como na interface original); sem envio externo de mensagens. O menu de gestão ganha acesso a mensagens persistidas. A sacola é local até o pedido. Consulte `docs/` e o relatório para detalhes e limitações de validação.
 
-Repositório de referência: https://github.com/GabrielNegreiro/pweb2_trabalhoFinal (publique o código na branch da equipe; não houve push automático).
+
